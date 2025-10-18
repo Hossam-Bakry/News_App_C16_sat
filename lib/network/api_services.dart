@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:developer';
 
 import 'package:http/http.dart' as http;
+
 import 'package:news_app_c16/models/article_data.dart';
 import 'package:news_app_c16/models/source_data.dart';
 import 'package:news_app_c16/network/api_constants.dart';
@@ -28,6 +29,7 @@ abstract class APIServices {
         // 2- convert to List of SourceData
 
         var data = jsonDecode(response.body);
+        /// we have json formated data 
         for (var element in data["sources"]) {
           var dataObject = SourceData.formJson(element);
           sourcesList.add(dataObject);

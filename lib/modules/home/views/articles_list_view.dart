@@ -1,12 +1,12 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:news_app_c16/gen/assets.gen.dart';
 import 'package:news_app_c16/models/article_data.dart';
 import 'package:news_app_c16/models/category_data.dart';
 import 'package:news_app_c16/models/source_data.dart';
-import 'package:news_app_c16/modules/home/view_model/articles_view_model.dart';
+import 'package:news_app_c16/modules/home/cubit/articles_cubit.dart';
 import 'package:news_app_c16/network/api_services.dart';
-import 'package:provider/provider.dart';
 import 'package:shimmer_animation/shimmer_animation.dart';
 
 class ArticlesListView extends StatelessWidget {
@@ -16,16 +16,18 @@ class ArticlesListView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
+    return BlocProvider(
       create:
           (context) =>
-              ArticlesViewModel()..getAllSources(selectedCategory.categoryID),
+              ArticlesCubit()..getAllSources(selectedCategory.categoryID),
       child: Column(
         spacing: 10,
         children: [
           SizedBox(height: 15),
-          Consumer<ArticlesViewModel>(
-            builder: (context, viewModel, child) {
+          BlocBuilder<ArticlesCubit, ArticlesState>(
+            builder: (context, state) {
+              var viewModel = context.read<ArticlesCubit>();
+
               return viewModel.isLoadingSources
                   ? Shimmer(
                     duration: Duration(seconds: 1),
@@ -70,8 +72,10 @@ class ArticlesListView extends StatelessWidget {
                   );
             },
           ),
-          Consumer<ArticlesViewModel>(
-            builder: (context, viewModel, child) {
+
+          BlocBuilder<ArticlesCubit, ArticlesState>(
+            builder: (context, state) {
+              var viewModel = context.read<ArticlesCubit>();
               return Expanded(
                 child: ListView.builder(
                   physics: ClampingScrollPhysics(),
@@ -180,6 +184,11 @@ class ArticlesListView extends StatelessWidget {
                 ),
               );
             },
+          ),
+          /*Consumer<ArticlesViewModel>(
+            builder: (context, viewModel, child) {
+
+            },
 
             // FutureBuilder(
             //   future: APIServices.getAllArticles(
@@ -280,7 +289,7 @@ class ArticlesListView extends StatelessWidget {
             //       ),
             //     );
             //   },
-          ),
+          ),*/
         ],
       ),
     );
